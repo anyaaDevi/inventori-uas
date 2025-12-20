@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Item;
 use App\Models\Category;
 use App\Models\Supplier;
@@ -14,6 +15,16 @@ class ItemController extends Controller
         $items = Item::with(['category', 'supplier'])->get();
         return view('items.index', compact('items'));
     }
+    
+    public function pdf()
+{
+    $items = Item::with(['category', 'supplier'])->get();
+
+    $pdf = Pdf::loadView('items.pdf', compact('items'))
+        ->setPaper('A4', 'portrait');
+
+    return $pdf->download('daftar-barang.pdf');
+}
 
     public function create()
     {

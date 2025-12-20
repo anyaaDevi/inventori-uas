@@ -1,39 +1,60 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <h2>Tambah Barang</h2>
+<div class="max-w-2xl mx-auto bg-white rounded-xl shadow p-8">
 
-    <form action="{{ route('items.store') }}" method="POST" enctype="multipart/form-data">
+    <h2 class="text-xl font-semibold mb-6">Tambah Barang</h2>
+
+    <form method="POST" action="{{ route('items.store') }}" enctype="multipart/form-data" class="space-y-4">
         @csrf
 
-        <label>Kode Barang</label>
-        <input type="text" name="code" class="form-control mb-2">
+        <div>
+            <label class="text-sm text-gray-600">Kode Barang</label>
+            <input name="code" class="w-full border rounded-lg px-4 py-2 focus:ring focus:ring-blue-200">
+        </div>
 
-        <label>Nama Barang</label>
-        <input type="text" name="name" class="form-control mb-2">
+        <div>
+            <label class="text-sm text-gray-600">Nama Barang</label>
+            <input name="name" class="w-full border rounded-lg px-4 py-2">
+        </div>
 
-        <label>Kategori</label>
-        <select name="category_id" class="form-control mb-2">
-            @foreach($categories as $c)
-            <option value="{{ $c->id }}">{{ $c->name }}</option>
-            @endforeach
-        </select>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="text-sm">Kategori</label>
+                <select name="category_id" class="w-full border rounded-lg px-4 py-2">
+                    @foreach($categories as $c)
+                        <option value="{{ $c->id }}">{{ $c->name }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-        <label>Supplier</label>
-        <select name="supplier_id" class="form-control mb-2">
-            @foreach($suppliers as $s)
-            <option value="{{ $s->id }}">{{ $s->name }}</option>
-            @endforeach
-        </select>
+            <div>
+                <label class="text-sm">Supplier</label>
+                <select name="supplier_id" class="w-full border rounded-lg px-4 py-2">
+                    @foreach($suppliers as $s)
+                        <option value="{{ $s->id }}">{{ $s->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
 
-        <label>Stock</label>
-        <input type="number" name="stock" class="form-control mb-2">
+        <div>
+            <label class="text-sm">Stok</label>
+            <input type="number" name="stock" class="w-full border rounded-lg px-4 py-2">
+        </div>
 
-        <label>Gambar</label>
-        <input type="file" name="image" class="form-control mb-2">
+        <div>
+            <label class="text-sm">Gambar Produk</label>
+            <input type="file" name="image" class="w-full border rounded-lg px-4 py-2">
+        </div>
 
-        <button class="btn btn-success">Simpan</button>
+        <div class="flex justify-end space-x-2">
+            <a href="{{ route('items.index') }}" class="px-4 py-2 border rounded-lg">Batal</a>
+            <button class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700">
+                Simpan
+            </button>
+        </div>
     </form>
+
 </div>
 @endsection
