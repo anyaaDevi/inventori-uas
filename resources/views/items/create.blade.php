@@ -39,8 +39,18 @@
         </div>
 
         <div>
-            <label class="text-sm">Stok</label>
+            <label class="text-sm">Stok Awal</label>
             <input type="number" name="stock" class="w-full border rounded-lg px-4 py-2">
+        </div>
+
+        <div>
+            <label class="text-sm text-gray-600">Harga</label>
+            <input type="number"
+                name="price"
+                min="0"
+                step="0.01"
+                class="w-full border rounded-lg px-4 py-2"
+                required>
         </div>
 
         <div>

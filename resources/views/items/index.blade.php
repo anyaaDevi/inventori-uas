@@ -51,19 +51,33 @@
                             <span class="text-gray-400 text-xs">No Image</span>
                         @endif
                     </td>
-                    <td class="px-6 py-4 text-center space-x-2">
-                        <a href="{{ route('items.edit', $item->id) }}"
-                           class="text-blue-600 hover:underline text-sm">Edit</a>
+                    <!-- FORM BARANG KELUAR -->
+                    <td class="px-6 py-4 text-center space-y-2">
 
-                        <form action="{{ route('items.destroy', $item->id) }}"
-                              method="POST" class="inline">
+                        <form action="{{ route('stock.out') }}" method="POST"
+                            class="flex gap-2 justify-center">
                             @csrf
-                            @method('DELETE')
-                            <button onclick="return confirm('Hapus barang ini?')"
-                                    class="text-red-500 hover:underline text-sm">
-                                Hapus
+                            <input type="hidden" name="item_id" value="{{ $item->id }}">
+                            <input type="number" name="quantity" min="1" max="{{ $item->stock }}"
+                                class="w-20 border rounded px-2 py-1 text-sm" required>
+                            <button class="bg-red-600 text-white px-3 py-1 rounded text-xs">
+                                Keluar
                             </button>
                         </form>
+
+                        <div class="space-x-2">
+                            <a href="{{ route('items.edit', $item->id) }}"
+                            class="text-blue-600 hover:underline text-sm">Edit</a>
+
+                            <form action="{{ route('items.destroy', $item->id) }}"
+                                method="POST" class="inline">
+                                @csrf
+                                @method('DELETE')
+                                <button class="text-red-500 hover:underline text-sm">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty

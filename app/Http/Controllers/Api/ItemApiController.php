@@ -23,8 +23,7 @@ class ItemApiController extends Controller
     {
         $validated = $request->validate([
             'name'  => 'required|string',
-            'price' => 'required|integer',
-            'stock' => 'required|integer'
+            'price' => 'required|numeric'
         ]);
 
         $item = Item::create($validated);

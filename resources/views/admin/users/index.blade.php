@@ -37,6 +37,18 @@
                             {{ $user->role }}
                         </span>
                     </td>
+                    <td class="text-center">
+                        <form action="{{ route('admin.users.destroy', $user->id) }}"
+                            method="POST"
+                            onsubmit="return confirm('Yakin ingin menghapus user ini?')">
+                            @csrf
+                            @method('DELETE')
+
+                            <button class="text-red-600 hover:underline">
+                                🗑 Hapus
+                            </button>
+                        </form>
+                    </td>
                     <td class="px-6 py-4 text-center">
                         <a href="{{ route('admin.users.edit',$user->id) }}"
                            class="text-blue-600 hover:underline">Edit</a>

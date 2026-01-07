@@ -36,7 +36,12 @@ class UserController extends Controller
 
         $validated['password'] = Hash::make($validated['password']);
 
-        User::create($validated);
+        $user = User::create($validated);
+
+        activity()
+            ->causedBy(auth()->user())
+            ->performedOn($user)
+            ->log('Menambahkan user: ' . $user->name);
 
         return redirect()->route('admin.users.index')->with('success', 'User berhasil ditambahkan.');
     }
@@ -61,12 +66,21 @@ class UserController extends Controller
 
         $user->update($validated);
 
+        activity()
+            ->causedBy(auth()->user())
+            ->performedOn($user)
+            ->log('Mengubah user: ' . $user->name);
+
         return redirect()->route('admin.users.index')->with('success', 'User berhasil diperbarui.');
     }
 
     public function destroy(User $user)
     {
         $user->delete();
+        activity()
+            ->causedBy(auth()->user())
+            ->performedOn($user)
+            ->log('Menghapus user: ' . $user->name);
         return redirect()->route('admin.users.index')->with('success', 'User dihapus.');
     }
 }

@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Item;
 use App\Models\Category;
 use App\Models\Supplier;
+use App\Models\StockMovement;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class ItemController extends Controller
@@ -15,87 +16,119 @@ class ItemController extends Controller
         $items = Item::with(['category', 'supplier'])->get();
         return view('items.index', compact('items'));
     }
-    
+
     public function pdf()
-{
-    $items = Item::with(['category', 'supplier'])->get();
+    {
+        $items = Item::with(['category', 'supplier'])->get();
 
-    $pdf = Pdf::loadView('items.pdf', compact('items'))
-        ->setPaper('A4', 'portrait');
+        activity()
+            ->causedBy(auth()->user())
+            ->log('Mencetak PDF daftar barang');
 
-    return $pdf->download('daftar-barang.pdf');
-}
+        return Pdf::loadView('items.pdf', compact('items'))
+            ->setPaper('A4', 'portrait')
+            ->download('daftar-barang.pdf');
+    }
 
     public function create()
     {
-        $categories = Category::all();
-        $suppliers = Supplier::all();
-        return view('items.create', compact('categories', 'suppliers'));
+        return view('items.create', [
+            'categories' => Category::all(),
+            'suppliers'  => Supplier::all(),
+        ]);
     }
 
     public function store(Request $request)
     {
-        // ✅ Ubah 'kode_barang' jadi 'code' agar cocok dengan kolom di tabel items
-        $validated = $request->validate([
-            'code' => 'required|string|max:100',
-            'name' => 'required|string|max:255',
+        $data = $request->validate([
+            'code'        => 'required|string|max:100',
+            'name'        => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'supplier_id' => 'required|exists:suppliers,id',
-            'stock' => 'required|integer|min:0',
-            'image' => 'nullable|image|max:2048',
+            'price'       => 'required|numeric|min:0',
+            'stock'       => 'required|integer|min:0',
+            'image'       => 'nullable|image|max:2048',
+            'description' => 'nullable|string'
         ]);
 
-        // ✅ Upload gambar jika ada
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('items', 'public');
-            $validated['image'] = $path;
+            $data['image'] = $request->file('image')->store('items', 'public');
         }
 
-        // ✅ Simpan data ke database
-        Item::create($validated);
+        $item = Item::create(collect($data)->except('stock')->toArray());
 
-        // ✅ Redirect ke daftar barang
-        return redirect()->route('items.index')->with('success', 'Barang berhasil ditambahkan.');
+        if ($data['stock'] > 0) {
+            StockMovement::create([
+                'item_id'  => $item->id,
+                'type'     => 'IN',
+                'quantity' => $data['stock'],
+            ]);
+        }
+
+        activity()
+            ->causedBy(auth()->user())
+            ->performedOn($item)
+            ->log('Menambahkan barang: ' . $item->name);
+
+        return redirect()->route('items.index')->with('success', 'Barang berhasil ditambahkan');
     }
+
     public function edit(Item $item)
     {
-        $categories = \App\Models\Category::all();
-        $suppliers = \App\Models\Supplier::all();
-        return view('items.edit', compact('item', 'categories', 'suppliers'));
+        return view('items.edit', [
+            'item'       => $item,
+            'categories' => Category::all(),
+            'suppliers'  => Supplier::all(),
+        ]);
     }
 
     public function update(Request $request, Item $item)
     {
-        $validated = $request->validate([
-            'code' => 'required|string|max:100',
-            'name' => 'required|string|max:255',
+        $data = $request->validate([
+            'code'        => 'required|string|max:100',
+            'name'        => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'supplier_id' => 'required|exists:suppliers,id',
-            'stock' => 'required|integer|min:0',
-            'image' => 'nullable|image|max:2048',
+            'price'       => 'required|numeric|min:0',
+            'image'       => 'nullable|image|max:2048',
+            'description' => 'nullable|string'
         ]);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('items', 'public');
-            $validated['image'] = $path;
+            if ($item->image) {
+                \Storage::disk('public')->delete($item->image);
+            }
+            $data['image'] = $request->file('image')->store('items', 'public');
         }
 
-        $item->update($validated);
+        $item->update($data);
 
-        return redirect()->route('items.index')->with('success', 'Barang berhasil diperbarui.');
+        activity()
+            ->causedBy(auth()->user())
+            ->performedOn($item)
+            ->log('Mengubah barang: ' . $item->name);
+
+        return redirect()->route('items.index')->with('success', 'Barang berhasil diperbarui');
     }
-    
+
     public function destroy(Item $item)
     {
-        // Hapus gambar jika ada
-        if ($item->image && \Storage::disk('public')->exists($item->image)) {
+        if ($item->image) {
             \Storage::disk('public')->delete($item->image);
         }
 
-        // Hapus data dari database
         $item->delete();
 
-        return redirect()->route('items.index')->with('success', 'Barang berhasil dihapus.');
+        activity()
+            ->causedBy(auth()->user())
+            ->performedOn($item)
+            ->log('Menghapus barang: ' . $item->name);
+
+        return redirect()->route('items.index')->with('success', 'Barang berhasil dihapus');
     }
 
+    public function show(Item $item)
+    {
+        return view('items.show', compact('item'));
+    }
 }
